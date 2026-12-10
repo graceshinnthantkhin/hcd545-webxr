@@ -239,6 +239,7 @@ renderer.setAnimationLoop((now) => {              // not requestAnimationFrame: 
 });
 
 // ---- Start card: the one user gesture we get ------------------------------------------------------------------
+gaze.paused = true; // wait until user clicks Start so nothing dwells behind the Start card
 startOverlay({
   title: 'Planet Explorer Tour (WebXR)',
   lines: [
@@ -246,7 +247,7 @@ startOverlay({
     'Move your phone to look around, or drag with finger or mouse. Use headphones for 3D PositionalAudio chimes.',
     'Look right for the 3D accessibility menu, or look straight down for Pause, Restart, and Exit.',
   ],
-  onStart: () => { look.requestPermission(); audio.start(); },   // no await before these: iOS and AudioContext need the gesture
+  onStart: () => { gaze.paused = false; look.requestPermission(); audio.start(); },   // no await before these: iOS and AudioContext need the gesture
 });
 
 window.hcd = { renderer, scene, camera, rig, look, stereo, comfort, fps, settings, caps, panel, env, adapt,   // handy in the console

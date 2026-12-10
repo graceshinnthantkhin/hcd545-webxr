@@ -141,8 +141,8 @@ export function addMyTargets({ scene, gaze, captions, audio }) {
     posSound.panner.panningModel = 'HRTF';
     group.add(posSound);
 
-    // Attach gaze target directly to the planet sphere (radius 0.28-0.36 m at ~2.5 m = 12-16 deg, > 3 deg minimum)
-    sphere.userData.target = {
+    // Attach gaze target to the planet group so hiding group.visible completely removes it from gaze picking & angularSizes
+    group.userData.target = {
       label,
       onActivate: () => {
         if (settings.audio && audio.started) {
@@ -158,7 +158,7 @@ export function addMyTargets({ scene, gaze, captions, audio }) {
     };
 
     root.add(group);
-    gaze.add(sphere);
+    gaze.add(group);
     spinningPlanets.push({ mesh: sphere, speed: spinSpeed });
     return { group, sphere };
   };
@@ -225,20 +225,20 @@ export function addMyTargets({ scene, gaze, captions, audio }) {
     onActivate: (snd) => go('start', `${snd} Tour reset! Look at Earth to explore again`),
   });
 
-  // Distinct 3D positions so one stare cannot trigger two consecutive planets
-  earth.group.position.set(0, 0.12, 0);
-  mars.group.position.set(-0.92, 0.05, 0.15);
-  jupiter.group.position.set(0.92, 0.05, 0.15);
-  neptune.group.position.set(0, 0.68, -0.10);
-  saturn.group.position.set(0, -0.22, 0.10);
+  // Distinct 3D positions — Earth is offset slightly from dead-center so the initial gaze dot never auto-triggers it
+  earth.group.position.set(-0.55, 0.25, 0);
+  mars.group.position.set(-1.05, 0.0, 0.15);
+  jupiter.group.position.set(0.95, 0.05, 0.15);
+  neptune.group.position.set(0, 0.72, -0.10);
+  saturn.group.position.set(0, -0.25, 0.10);
 
   function go(next, message) {
     state = next;
-    earth.group.visible = state === 'start';
-    mars.group.visible = state === 'step1';
-    jupiter.group.visible = state === 'step2';
-    neptune.group.visible = state === 'step3';
-    saturn.group.visible = state === 'end';
+    earth.group.visible = earth.sphere.visible = state === 'start';
+    mars.group.visible = mars.sphere.visible = state === 'step1';
+    jupiter.group.visible = jupiter.sphere.visible = state === 'step2';
+    neptune.group.visible = neptune.sphere.visible = state === 'step3';
+    saturn.group.visible = saturn.sphere.visible = state === 'end';
     if (message) captions.say(message, 4.5);
   }
 
