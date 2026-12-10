@@ -106,9 +106,8 @@ function renderMode() {
 const CUE_MODES = ['all', 'solids', 'models'];
 const cueIndex = () => { const i = CUE_MODES.indexOf(settings.cues); return i < 0 ? 1 : i; };   // older saved values (true/false) become 'solids'
 function applyCues() {
-  const mode = CUE_MODES[cueIndex()];
-  env.setCues(mode);
-  mine.mine.visible = mode !== 'models';   // your own cube is a solid too
+  env.setCues('all');
+  mine.mine.visible = true;
 }
 applyCues();
 env.setShadows(settings.shadows);
@@ -137,7 +136,6 @@ document.body.append(
     button('Turn right (C)', () => comfort.turn(1)),
     button('Recenter (R)', recenter),
     button('Sky', () => { const k = ['gradient', 'checker', 'dark']; set('sky', k[(k.indexOf(settings.sky) + 1) % k.length]); }, 'muted gap'),   // group 3 (muted gray): how the scene looks
-    button('Cues', () => set('cues', CUE_MODES[(cueIndex() + 1) % CUE_MODES.length]), 'muted'),
     button('Shadows', () => set('shadows', !settings.shadows), 'muted'),
     button('Exit stereo', () => setStereo(false), 'keep')),   // the only toolbar button shown in stereo
   soundBtn, fps.el);
@@ -232,7 +230,7 @@ renderer.setAnimationLoop((now) => {              // not requestAnimationFrame: 
   if (!renderer.xr.isPresenting) look.update();    // applies the Added latency from the Settings panel
   comfort.update(dt);
   input.update(); badge.update();
-  env.update(t); mine.update(t); speaker.update(t); menu.update(camera);
+  env.update(t); mine.update(t); mine3d.update(t); speaker.update(t); menu.update(camera);
   seated.update(); safe.update(dt);
   gaze.update(dt);                                  // after everything that moves the camera or the targets
   audio.update(dt); captions.update(dt);
@@ -242,11 +240,11 @@ renderer.setAnimationLoop((now) => {              // not requestAnimationFrame: 
 
 // ---- Start card: the one user gesture we get ------------------------------------------------------------------
 startOverlay({
-  title: 'HCD-545 WebXR starter (Lab 3)',
+  title: 'Planet Explorer Tour (WebXR)',
   lines: [
-    'Move your phone to look around, or drag with finger or mouse. Z / C (or the Turn buttons) turn the view.',
-    'Look at a button until the ring fills to activate it. Use headphones for the 3D sound.',
-    'Look down to find Pause, Restart and Exit at any time.',
+    'Explore the solar system using gaze alone: look at Earth, Mars, Jupiter, Neptune, and Saturn until the progress ring fills.',
+    'Move your phone to look around, or drag with finger or mouse. Use headphones for 3D PositionalAudio chimes.',
+    'Look right for the 3D accessibility menu, or look straight down for Pause, Restart, and Exit.',
   ],
   onStart: () => { look.requestPermission(); audio.start(); },   // no await before these: iOS and AudioContext need the gesture
 });

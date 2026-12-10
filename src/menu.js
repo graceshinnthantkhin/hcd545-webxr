@@ -160,20 +160,41 @@ export function createPads({ scene, gaze, comfort }) {
   };
 }
 
-// A speaker you can look at to mute or unmute (a second target type: object, not button).
+// A labeled space audio beacon you can look at to mute or unmute (distinct from the textured planets).
 export function createSpeaker({ scene, gaze }) {
   const speaker = new THREE.Group();
-  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 16), new THREE.MeshStandardMaterial({ color: 0xff9800, emissive: 0x663300 }));
-  speaker.add(orb);
-  speaker.position.set(-3, 1.2, -3.5);
+  const body = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.24, 0),
+    new THREE.MeshStandardMaterial({ color: 0x00bcd4, emissive: 0x004d5a, roughness: 0.35 })
+  );
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.32, 0.02, 12, 32),
+    new THREE.MeshBasicMaterial({ color: 0x80deea })
+  );
+  ring.rotation.x = Math.PI / 2;
+  ring.raycast = () => {};
+
+  const tag = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.62, 0.22),
+    new THREE.MeshBasicMaterial({ map: labelTexture('Sound\nBeacon', 384, 140), transparent: true })
+  );
+  tag.position.y = 0.42;
+  tag.raycast = () => {};
+
+  speaker.add(body, ring, tag);
+  speaker.position.set(-3.1, 1.35, -2.6);
+  speaker.lookAt(0, 1.35, 0);
   speaker.userData.target = {
-    label: 'Speaker',
+    label: 'Sound Beacon',
     onActivate: () => set('audio', !settings.audio),
-    setHover: (on) => { orb.material.emissive.setHex(on ? 0xffaa33 : 0x663300); },
+    setHover: (on) => { body.material.emissive.setHex(on ? 0x00acc1 : 0x004d5a); },
   };
   scene.add(speaker); gaze.add(speaker);
   return {
     mesh: speaker,
-    update(t) { speaker.position.y = 1.2 + (settings.reducedMotion ? 0 : Math.sin(t * 1.5) * 0.08); },
+    update(t) {
+      speaker.position.y = 1.35 + (settings.reducedMotion ? 0 : Math.sin(t * 1.5) * 0.06);
+      if (!settings.reducedMotion) body.rotation.y = t * 0.8;
+    },
   };
 }
