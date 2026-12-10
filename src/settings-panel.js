@@ -5,7 +5,7 @@ import { h, button, slider, checkbox, select, closablePanel } from './ui.js';
 // The settings sit on tabs so the panel fits a phone screen: Gaze (with the trial), Comfort, Access (with sound), Viewer (Lab 2).
 // DOM does not appear inside a stereo split screen or a headset, so set values in mono first (Lab 3 adds 3D buttons: menu.js).
 // comfortButtons: extra buttons for the Comfort tab (the Comfort preset button from main.js); Reset settings sits centered below every tab.
-export function createSettingsPanel({ sections, open = true, comfortButtons = [] }) {
+export function createSettingsPanel({ sections, open = false, comfortButtons = [] }) {
   const controls = {};
   // Tabs in display order; add() and group() fill the tab chosen with on().
   const tabs = [['access', 'Gaze'], ['comfort', 'Comfort'], ['access', 'Access'], ['xp', 'Viewer']]
